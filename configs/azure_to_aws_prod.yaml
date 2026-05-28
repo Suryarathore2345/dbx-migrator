@@ -1,0 +1,76 @@
+# ============================================================
+# Databricks Migration Framework — Azure → AWS (Reverse)
+# ============================================================
+
+migration_id: alef-azure-to-aws-prod-001
+description: "Reverse migration: Azure Databricks → AWS Databricks"
+
+mode: full
+dry_run: false
+
+source:
+  name: azure-prod
+  cloud: azure
+  credentials:
+    host: ${SOURCE_DATABRICKS_HOST}
+    token: ${SOURCE_DATABRICKS_TOKEN}
+    # LOCAL TESTING:
+    # host: "https://adb-9876543210987654.3.azuredatabricks.net"
+    # token: "dapiYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+  storage_root: "abfss://alef-bigdata-production@dlsbgnprod.dfs.core.windows.net"
+
+target:
+  name: aws-prod
+  cloud: aws
+  credentials:
+    host: ${TARGET_DATABRICKS_HOST}
+    token: ${TARGET_DATABRICKS_TOKEN}
+    aws_region: eu-west-1
+    # LOCAL TESTING:
+    # host: "https://adb-1234567890123456.7.azuredatabricks.net"
+    # token: "dapiXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  storage_root: "s3://alef-bigdata-ireland"
+
+resource_types:
+  - catalog
+  - cluster_policy
+  - cluster
+  - notebook
+  - query
+  - alert
+  - dashboard
+
+# ── Node Type Mapping (Azure VM SKU → AWS EC2) ──────────────
+node_type_map:
+  Standard_D2ds_v6: m4.large
+  Standard_D4s_v3:  m4.xlarge
+  Standard_D8s_v3:  m6g.2xlarge
+  Standard_F4s_v2:  c-fleet.xlarge
+  Standard_E4s_v3:  r5.xlarge
+  Standard_E8s_v3:  r-fleet.2xlarge
+  Standard_E4s_v4:  rd-fleet.xlarge
+  Standard_L8as_v3: i3.2xlarge
+
+schema_map:
+  alefdw: alefdatalakeproduction
+  monitoring: alefdatamonitoringprod
+
+storage_map:
+  alef-bigdata-production: alef-bigdata-ireland
+
+retry:
+  max_attempts: 3
+  wait_seconds: 2.0
+  max_wait_seconds: 30.0
+
+parallel:
+  enabled: true
+  max_workers: 8
+
+checkpoint:
+  enabled: true
+  checkpoint_dir: logs/checkpoints
+
+report_formats: [json, html, csv]
+report_dir: logs/reports
+log_level: INFO

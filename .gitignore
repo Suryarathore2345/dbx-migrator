@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Testing
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs and outputs (never commit real migration data)
+logs/runs/
+logs/reports/
+logs/checkpoints/
+
+# Secrets
+*.pem
+*.key
+secrets.yaml
+
+# Poetry
+poetry.lock

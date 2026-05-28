@@ -1,0 +1,41 @@
+{
+  "spark_version": {
+    "type": "unlimited",
+    "defaultValue": "14.3.x-scala2.12",
+    "isOptional": false
+  },
+  "node_type_id": {
+    "type": "allowlist",
+    "values": [
+      "Standard_D4s_v3",
+      "Standard_D8s_v3",
+      "Standard_E4s_v3",
+      "Standard_E8s_v3"
+    ],
+    "defaultValue": "Standard_D4s_v3"
+  },
+  "autoscale.min_workers": {
+    "type": "range",
+    "minValue": 1,
+    "maxValue": 4,
+    "defaultValue": 1
+  },
+  "autoscale.max_workers": {
+    "type": "range",
+    "minValue": 2,
+    "maxValue": 16,
+    "defaultValue": 8
+  },
+  "azure_attributes.availability": {
+    "type": "fixed",
+    "value": "SPOT_WITH_FALLBACK_AZURE"
+  },
+  "auto_termination_minutes": {
+    "type": "fixed",
+    "value": 60
+  },
+  "custom_tags.env": {
+    "type": "fixed",
+    "value": "production"
+  }
+}

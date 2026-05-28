@@ -1,0 +1,112 @@
+# ============================================================
+# Databricks Migration Framework — Production Config
+# Alef: AWS Production → Azure Production
+# ============================================================
+
+migration_id: alef-aws-to-azure-prod-001
+description: "Full migration of Alef AWS Databricks to Azure Databricks"
+
+# Mode: full | selective | dry_run | plan
+mode: full
+dry_run: false   # set true for a rehearsal
+
+# ── Source Workspace (AWS) ─────────────────────────────────
+source:
+  name: aws-prod
+  cloud: aws
+  credentials:
+    # Production: resolved from environment variables or secret scope
+    host: ${SOURCE_DATABRICKS_HOST}
+    token: ${SOURCE_DATABRICKS_TOKEN}
+    aws_region: eu-west-1
+    # ─────────────────────────────────────────────────────
+    # LOCAL TESTING (uncomment one block):
+    # host: "https://adb-1234567890123456.7.azuredatabricks.net"
+    # token: "dapiXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    # ─────────────────────────────────────────────────────
+  storage_root: "s3://alef-bigdata-ireland"
+
+# ── Target Workspace (Azure) ───────────────────────────────
+target:
+  name: azure-prod
+  cloud: azure
+  credentials:
+    host: ${TARGET_DATABRICKS_HOST}
+    token: ${TARGET_DATABRICKS_TOKEN}
+    # ─────────────────────────────────────────────────────
+    # LOCAL TESTING:
+    # host: "https://adb-9876543210987654.3.azuredatabricks.net"
+    # token: "dapiYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+    # ─────────────────────────────────────────────────────
+  storage_root: "abfss://alef-bigdata-production@dlsbgnprod.dfs.core.windows.net"
+
+# ── Resource Types to Migrate ──────────────────────────────
+resource_types:
+  - catalog
+  - schema
+  - table
+  - volume
+  - cluster_policy
+  - cluster
+  - notebook
+  - query
+  - alert
+  - dashboard
+
+# ── UC Scope ───────────────────────────────────────────────
+# Leave blank to migrate all catalogs/schemas
+catalogs:
+  - main
+
+# schemas:
+#   - alefdatalakeproduction
+#   - alefdatamonitoringprod
+
+# ── Node Type Mapping (AWS EC2 → Azure VM SKU) ─────────────
+node_type_map:
+  m4.large:         Standard_D2ds_v6
+  m4.xlarge:        Standard_D4s_v3
+  m5d.large:        Standard_D2ds_v6
+  m5d.xlarge:       Standard_D4s_v3
+  m5dn.large:       Standard_D2ds_v6
+  m5dn.xlarge:      Standard_D4s_v3
+  m6g.2xlarge:      Standard_D8s_v3
+  c-fleet.xlarge:   Standard_F4s_v2
+  m-fleet.xlarge:   Standard_D4s_v3
+  md-fleet.xlarge:  Standard_D4s_v3
+  rd-fleet.xlarge:  Standard_E4s_v4
+  r-fleet.2xlarge:  Standard_E8s_v3
+  rgd-fleet.xlarge: Standard_E4as_v5
+  i3.2xlarge:       Standard_L8as_v3
+
+# ── Schema Name Remapping ──────────────────────────────────
+schema_map:
+  alefdatalakeproduction: alefdw
+  alefdatamonitoringprod: monitoring
+
+# ── Storage Bucket/Container Remapping ────────────────────
+storage_map:
+  alef-bigdata-ireland: alef-bigdata-production
+
+# ── Reliability ───────────────────────────────────────────
+retry:
+  max_attempts: 3
+  wait_seconds: 2.0
+  backoff_multiplier: 2.0
+  max_wait_seconds: 30.0
+
+parallel:
+  enabled: true
+  max_workers: 8
+
+checkpoint:
+  enabled: true
+  checkpoint_dir: logs/checkpoints
+
+stop_on_first_failure: false
+rollback_on_failure: false
+
+# ── Output ────────────────────────────────────────────────
+report_formats: [json, html, csv]
+report_dir: logs/reports
+log_level: INFO
